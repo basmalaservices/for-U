@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visca El Yassin - خاص جداً</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --barca-blue: #004D98;
+            --barca-red: #A50044;
+            --barca-dark: #181733;
+            --barca-gold: #EDBB00;
+            --text-light: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--barca-dark) 0%, #0b1633 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* خطوط خلفية مستوحاة من تيشيرت برشلونة */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(0, 77, 152, 0.12) 0px,
+                rgba(0, 77, 152, 0.12) 60px,
+                rgba(165, 0, 68, 0.12) 60px,
+                rgba(165, 0, 68, 0.12) 120px
+            );
+            z-index: -1;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: rgba(24, 23, 51, 0.85);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(237, 187, 0, 0.4);
+            border-radius: 24px;
+            padding: 35px 25px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 20px rgba(165, 0, 68, 0.3);
+            position: relative;
+        }
+
+        /* شريط علوي بألوان البلوجرانا */
+        .top-stripe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, var(--barca-blue) 50%, var(--barca-red) 50%);
+            border-top-left-radius: 22px;
+            border-top-right-radius: 22px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--barca-blue), var(--barca-red));
+            color: var(--barca-gold);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            border: 1px solid var(--barca-gold);
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            line-height: 1.5;
+        }
+
+        .step {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* الأزرار */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: var(--barca-blue);
+            border-color: var(--barca-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 77, 152, 0.5);
+        }
+
+        .btn-gold {
+            background: linear-gradient(45deg, #c99a00, var(--barca-gold));
+            color: var(--barca-dark);
+            border: none;
+            margin-top: 15px;
+        }
+
+        .btn-gold:hover {
+            background: linear-gradient(45deg, var(--barca-gold), #ffe066);
+            box-shadow: 0 5px 20px rgba(237, 187, 0, 0.5);
+        }
+
+        .btn-red {
+            background: var(--barca-red);
+            border-color: var(--barca-gold);
+            margin-top: 15px;
+        }
+
+        .btn-red:hover {
+            background: #c70052;
+        }
+
+        /* رسائل التفاعل */
+        .feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.15rem;
+            display: none;
+        }
+
+        .feedback-error {
+            background: rgba(165, 0, 68, 0.25);
+            border: 1px solid #ff4d6d;
+            color: #ffb3c1;
+        }
+
+        .feedback-success {
+            background: rgba(237, 187, 0, 0.2);
+            border: 1px solid var(--barca-gold);
+            color: var(--barca-gold);
+        }
+
+        /* حقول الكتابة */
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1.5px solid rgba(237, 187, 0, 0.4);
+            border-radius: 14px;
+            padding: 15px;
+            color: #fff;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            transition: border 0.3s;
+            margin-bottom: 10px;
+        }
+
+        textarea:focus {
+            border-color: var(--barca-gold);
+            box-shadow: 0 0 12px rgba(237, 187, 0, 0.2);
+        }
+
+        /* تصميم الكرة اللي بتلف للصوت */
+        .ball-container {
+            margin: 25px auto 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .soccer-ball {
+            width: 110px;
+            height: 110px;
+            font-size: 85px;
+            line-height: 110px;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            filter: drop-shadow(0 0 15px rgba(237, 187, 0, 0.6));
+            transition: transform 0.2s;
+        }
+
+        .spinning {
+            animation: spin 2.5s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .audio-status {
+            color: var(--barca-gold);
+            font-size: 0.95rem;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="top-stripe"></div>
+        <div class="badge">FC YASSIN • 2026</div>
+
+        <!-- الخطوة 1: سؤال أحلى يوم -->
+        <div id="step1" class="step active">
+            <h2>ياترى إيه أحلى يوم بحياتك؟ </h2>
+            <div class="options-grid">
+                <button class="btn" onclick="checkDate(false)">1 يناير</button>
+                <button class="btn" onclick="checkDate(false)">10 أغسطس</button>
+                <button class="btn" onclick="checkDate(true)">17 ديسمبر</button>
+                <button class="btn" onclick="checkDate(false)">5 مايو</button>
+            </div>
+            <div id="dateFeedback" class="feedback-box"></div>
+            <button id="toStep2Btn" class="btn btn-gold hidden" onclick="goToStep(2)">يلا بينا على اللي بعده ⬅️</button>
+        </div>
+
+        <!-- الخطوة 2: سؤال أحرف لعيب -->
+        <div id="step2" class="step">
+            <h2>تحب تعرف مين أحرف لعيب في العالم؟ ⚽🔥</h2>
+            <div class="options-grid">
+                <button class="btn" onclick="choosePlayer()">ليونيل ميسي </button>
+                <button class="btn" onclick="choosePlayer()">كريستيانو رونالدو </button>
+            </div>
+            <div id="playerFeedback" class="feedback-box"></div>
+            <button id="revealAnswerBtn" class="btn btn-red hidden" onclick="revealYassin()">أظهر الإجابة 👀</button>
+            <div id="yassinAnswer" class="feedback-box feedback-success"></div>
+            <button id="toStep3Btn" class="btn btn-gold hidden" onclick="goToStep(3)">يلا نكمل ⬅️</button>
+        </div>
+
+        <!-- الخطوة 3: سؤال الأمنية -->
+        <div id="step3" class="step">
+            <h2>لو عندك أمنية واحدة هتتحقق أول ما تطلبها.. هتطلب إيه؟ </h2>
+            <textarea id="wishInput" placeholder="اكتب أمنيتك هنا..."></textarea>
+            <button class="btn btn-gold" id="sendWishBtn" onclick="sendWish()">إرسال وحفظ الأمنية ➡️</button>
+        </div>
+
+        <!-- الخطوة 4: مش عايز تقولي حاجة -->
+        <div id="step4" class="step">
+            <h2>مش عايز تقولي حاجة؟؟ </h2>
+            <textarea id="msgInput" placeholder="اكتب اللي جواك هنا..."></textarea>
+            <button class="btn btn-gold" id="sendMsgBtn" onclick="sendFinalMessage()">دوس هنا 🎁</button>
+        </div>
+
+        <!-- الخطوة 5: الكرة والصوت -->
+        <div id="step5" class="step">
+            <h2>اسمع كددااا! </h2> 
+            <div class="ball-container">
+                <div id="soccerBall" class="soccer-ball" onclick="toggleAudio()">⚽</div>
+                <div id="audioStatus" class="audio-status">جاري التشغيل... (اضغط على الكرة للإيقاف/التشغيل)</div>
+            </div>
+            <!-- حطي ملف الصوت باسم audio.mp3 في نفس الفولدر -->
+            <audio id="myAudio" src="audio.mp3" loop></audio>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️⚠️⚠️ حطي إيميلك هنا مكان  basmalaservices98@gmail.com عشان الرسائل توصلك عليه ⚠️⚠️⚠️
+        const TARGET_EMAIL = "basmalaservices98@gmail.com";
+
+        // حفظ الأمنية عشان نبعتها مع الرسالة التانية في إيميل واحد منظم (أو نبعت كل واحدة لوحدها)
+        let savedWish = "";
+
+        function goToStep(stepNumber) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + stepNumber).classList.add('active');
+        }
+
+        // منطق الخطوة 1
+        function checkDate(isCorrect) {
+            const feedback = document.getElementById('dateFeedback');
+            const nextBtn = document.getElementById('toStep2Btn');
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                feedback.className = 'feedback-box feedback-success';
+                feedback.innerHTML = 'اممواااح لأشطر ياسين 😘';
+                nextBtn.classList.remove('hidden');
+            } else {
+                feedback.className = 'feedback-box feedback-error';
+                feedback.innerHTML = 'طب ستوب مش هنكمل 😡';
+                nextBtn.classList.add('hidden');
+            }
+        }
+
+        // منطق الخطوة 2
+        function choosePlayer() {
+            const feedback = document.getElementById('playerFeedback');
+            const revealBtn = document.getElementById('revealAnswerBtn');
+            feedback.style.display = 'block';
+            feedback.className = 'feedback-box feedback-error';
+            feedback.innerHTML = 'لا لا طبعاً! 😂';
+            revealBtn.classList.remove('hidden');
+        }
+
+        function revealYassin() {
+            const answerBox = document.getElementById('yassinAnswer');
+            const nextBtn = document.getElementById('toStep3Btn');
+            answerBox.style.display = 'block';
+            answerBox.innerHTML = 'ياسين أحرف لعيب وأشطر حد اممووااح 😘';
+            document.getElementById('revealAnswerBtn').classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+        }
+
+        // دالة إرسال البيانات للإيميل باستخدام FormSubmit
+        async function sendToEmail(subject, messageContent) {
+            if (!TARGET_EMAIL || TARGET_EMAIL === "YOUR_EMAIL_HERE") {
+                console.warn("لم يتم إضافة الإيميل بعد داخل الكود.");
+                return;
+            }
+            try {
+                await fetch(`https://formsubmit.co/ajax/${TARGET_EMAIL}`, {
+                    method: "POST",
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        _subject: subject,
+                        الرسالة: messageContent
+                    })
+                });
+            } catch (error) {
+                console.error("حدث خطأ أثناء الإرسال:", error);
+            }
+        }
+
+        // منطق الخطوة 3: إرسال الأمنية
+        async function sendWish() {
+            const wishInput = document.getElementById('wishInput').value.trim();
+            if (!wishInput) {
+                alert("اكتب أمنيتك الأول  يووه! ❤️");
+                return;
+            }
+            savedWish = wishInput;
+            const btn = document.getElementById('sendWishBtn');
+            btn.innerText = "جاري الإرسال...";
+            btn.disabled = true;
+
+            await sendToEmail("أمنية ياسين الجديدة ✨", wishInput);
+            goToStep(4);
+        }
+
+        // منطق الخطوة 4: إرسال الرسالة الأخيرة وتشغيل الصوت
+        async function sendFinalMessage() {
+            const msgInput = document.getElementById('msgInput').value.trim();
+            if (!msgInput) {
+                alert("اكتب أي حاجة ! ");
+                return;
+            }
+            const btn = document.getElementById('sendMsgBtn');
+            btn.innerText = "جاري التحضير...";
+            btn.disabled = true;
+
+            await sendToEmail("رسالة ياسين الأخيرة (مش عايز تقولي حاجة) 💌", `الرسالة: ${msgInput}\n\n---\nالأمنية اللي كتبها قبلها: ${savedWish}`);
+            
+            goToStep(5);
+            playAudio();
+        }
+
+        // منطق الخطوة 5: تشغيل الصوت ودوران الكرة
+        const audio = document.getElementById('myAudio');
+        const ball = document.getElementById('soccerBall');
+        const audioStatus = document.getElementById('audioStatus');
+
+        function playAudio() {
+            audio.play().then(() => {
+                ball.classList.add('spinning');
+                audioStatus.innerText = "سوري عالتلوث السمعي (اضغط على الكرة للإيقاف)";
+            }).catch(() => {
+                audioStatus.innerText = "اضغط على الكرة لتشغيل الصوت🎶";
+            });
+        }
+
+        function toggleAudio() {
+            if (audio.paused) {
+                audio.play();
+                ball.classList.add('spinning');
+                audioStatus.innerText = "سوري عالتلوث السمعي (اضغط على الكرة للإيقاف)";
+            } else {
+                audio.pause();
+                ball.classList.remove('spinning');
+                audioStatus.innerText = "متوقف مؤقتاً (اضغط على الكرة للتشغيل)";
+            }
+        }
+    </script>
+</body>
+</html>
